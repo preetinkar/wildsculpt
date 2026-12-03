@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import BerryGame from './BerryGame';
 import { X } from 'lucide-react';
 
 const symbols = ['✦', '☾', '❀', '⚡', '❄', '☀'];
@@ -23,11 +23,11 @@ export function Mascot({ item }) {
 
 export function CameraPortal({ item, onClose }) {
   const video = useRef(null);
-  const viewer = useRef(null);
+
   const panel = useRef(null);
   const [status, setStatus] = useState('Opening camera…');
   const [ready, setReady] = useState(false);
-  const [scale, setScale] = useState(1);
+
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let disposed = false;
@@ -44,7 +44,7 @@ export function CameraPortal({ item, onClose }) {
         video.current.srcObject = stream;
         await video.current.play();
         setReady(true);
-        setStatus('Drag your companion into position. Pinch the 3D model to explore.');
+        setStatus('Use the left and right buttons or keyboard arrows.');
       } catch (error) {
         stream?.getTracks().forEach(track => track.stop());
         if (!disposed) setStatus(error.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in your browser, then retry.' : error.name === 'NotFoundError' ? 'No camera found. Connect a camera and retry.' : error.message || 'Camera could not start. Close other camera apps and retry.');
@@ -64,12 +64,10 @@ export function CameraPortal({ item, onClose }) {
   return <div className="camera-portal" ref={panel} role="dialog" aria-modal="true" aria-labelledby="camera-title" tabIndex={-1} onKeyDown={keyDown}>
     <video ref={video} autoPlay playsInline muted className="camera-feed" />
     <div className="camera-top"><div><small>WILDSCULPT / LIVE COMPANION</small><h2 id="camera-title">{item.name}, in your world.</h2></div><button onClick={onClose} aria-label="Close camera"><X /></button></div>
-    {ready && <motion.div drag dragMomentum={false} dragConstraints={panel} className="camera-mascot" style={{ width: `${240 * scale}px` }}>
-      {item.id === '#001' ? <model-viewer ref={viewer} src={import.meta.env.BASE_URL + "eevee-small.glb"} alt="Eevee companion" camera-controls ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" onError={() => setStatus('The 3D model could not load. Check your connection and retry.')}><button slot="ar-button" className="portal-ar" onClick={() => viewer.current?.activateAR()?.catch(() => setStatus('Native AR is unavailable here. You can still use the camera overlay.'))}>Place in AR</button></model-viewer> : <Mascot item={item} />}
-    </motion.div>}
+    {ready && <BerryGame />}
     <div className="camera-bottom"><p role="status">{status}</p>{!ready && <button onClick={() => { setStatus('Opening camera…'); setAttempt(a => a + 1); }}>Retry camera</button>}
-      {ready && <label>Companion size <input type="range" min="0.5" max="1.6" step="0.05" value={scale} onChange={e => setScale(Number(e.target.value))} /></label>}
-      <small>{item.id === '#001' ? 'Camera overlay • Use “Place in AR” on supported phones for surface placement.' : 'Illustrated camera companion • Drag to position; no surface tracking.'} Camera stays on your device.</small>
+
+      <small>Camera overlay game. Camera stays on your device.</small>
     </div>
   </div>;
 }
