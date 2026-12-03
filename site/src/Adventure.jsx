@@ -44,7 +44,7 @@ export function CameraPortal({ item, onClose }) {
         video.current.srcObject = stream;
         await video.current.play();
         setReady(true);
-        setStatus('Use the left and right buttons or keyboard arrows.');
+        setStatus('Physically tilt your phone left or right to steer Eevee.');
       } catch (error) {
         stream?.getTracks().forEach(track => track.stop());
         if (!disposed) setStatus(error.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in your browser, then retry.' : error.name === 'NotFoundError' ? 'No camera found. Connect a camera and retry.' : error.message || 'Camera could not start. Close other camera apps and retry.');
